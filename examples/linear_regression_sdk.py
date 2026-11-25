@@ -30,7 +30,7 @@ print(f"Dataset: {n_samples} samples, {n_features} features, {k} true nonzero fe
 print(f"True nonzero features: {true_features}")
 print()
 
-w, mse = iq.ml.linear_regression.solve_sparse_linreg(
+features, mse = iq.ml.linear_regression.solve_sparse_linreg(
     X, y,
     k=k,
     lambda_l2=0.0,
@@ -39,12 +39,15 @@ w, mse = iq.ml.linear_regression.solve_sparse_linreg(
     description="Sparse linreg example",
 )
 
-w = np.array(w)
-selected = np.where(np.abs(w) > 1e-10)[0].tolist()
+# The solver returns the indices of the selected features, not their coefficients.
+selected = sorted(int(i) for i in features)
 print(f"Selected features: {selected}")
 print(f"True features:     {true_features}")
 print(f"MSE: {mse:.6f}")
 print()
+
+# Estimate the coefficients with a least-squares fit on the selected features.
+w_selected, *_ = np.linalg.lstsq(X[:, selected], y, rcond=None)
 print("Estimated coefficients on selected features:")
-for i in selected:
-    print(f"  Feature {i:2d}: estimated={w[i]:.4f}  true={true_w[i]:.4f}")
+for i, w_i in zip(selected, w_selected):
+    print(f"  Feature {i:2d}: estimated={w_i:.4f}  true={true_w[i]:.4f}")

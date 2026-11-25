@@ -71,10 +71,11 @@ def solve_sparse_linreg(
     options : dict, default=None
         Optimization hyperparameters. Accepted keys:
 
-        - copies : int, default=100
+        - num_states : int, default=100
             Number of stochastic trajectories (between 1 and 500).
-        - tol : float, default=1e-6
-            Relative error criterion to stop the inner linear solver.
+
+        Other keys are sent to the API unchanged: num_temperature_steps
+        (default 100), epsilon (0.1) and num_mcmc_sweeps (5).
     random_number_generator_seed : int, default=0
         Seed for the random number generator.
     description : str, default=""

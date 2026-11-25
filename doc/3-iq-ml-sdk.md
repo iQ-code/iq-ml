@@ -98,7 +98,7 @@ true_w = np.zeros(n_features)
 true_w[[1, 7, 12, 17]] = [2.0, -1.5, 0.8, -1.2]
 y = X @ true_w + 0.1 * rng.standard_normal(n_samples)
 
-w, mse = iq.ml.linear_regression.solve_sparse_linreg(
+features, mse = iq.ml.linear_regression.solve_sparse_linreg(
     X, y,
     k=k,
     lambda_l2=0.0,
@@ -107,8 +107,8 @@ w, mse = iq.ml.linear_regression.solve_sparse_linreg(
     description="Sparse linreg example",
 )
 
-w = np.array(w)
-print("Selected features:", np.where(w != 0)[0].tolist())
+# The solver returns the indices of the k selected features.
+print("Selected features:", sorted(features))
 print("MSE:", mse)
 ```
 

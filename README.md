@@ -50,8 +50,8 @@ true_w = np.zeros(20)
 true_w[[3, 11]] = [2.0, -1.5]
 y = X @ true_w + 0.1 * np.random.randn(200)
 
-w, mse = iq.ml.linear_regression.solve_sparse_linreg(X, y, k=2)
-print("Selected features:", np.where(np.array(w) != 0)[0].tolist())
+features, mse = iq.ml.linear_regression.solve_sparse_linreg(X, y, k=2)
+print("Selected features:", sorted(features))
 print("MSE:", mse)
 ```
 

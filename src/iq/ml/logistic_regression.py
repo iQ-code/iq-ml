@@ -75,10 +75,13 @@ def solve_sparse_logreg(
     options : dict, default=None
         Optimization hyperparameters. Accepted keys:
 
-        - copies : int, default=100
+        - num_states : int, default=100
             Number of stochastic trajectories (between 1 and 500).
-        - tol : float, default=1e-6
+        - bfgs_tolerance : float, default=1e-6
             Relative error criterion to stop the inner logistic regression solver.
+
+        Other keys are sent to the API unchanged. See the API documentation
+        for the hyperparameters each endpoint accepts.
     random_number_generator_seed : int, default=0
         Seed for the random number generator.
     description : str, default=""

@@ -45,6 +45,28 @@ def set_auth(auth):
     return
 
 
+class APIError(requests.HTTPError, ConnectionError):
+    """Error answered by the Inspiration-Q API: a rejected request or a failed computation.
+
+    It subclasses requests.HTTPError and ConnectionError in every Inspiration-Q SDK, so
+    callers can catch API errors with either type.
+
+    Attributes
+    ----------
+    description : str
+        Reason given by the API.
+    computation_id : str or None
+        ID of the failed computation, if the API had created one.
+    response : requests.Response or None
+        HTTP response of a rejected request.
+    """
+
+    def __init__(self, message, description="", computation_id=None, response=None):
+        super().__init__(message, response=response)
+        self.description = description
+        self.computation_id = computation_id
+
+
 def post(function, waittime=1, **kwargs):
     """Send a POST request to the Inspiration-Q API and return the response.
 
@@ -69,12 +91,11 @@ def post(function, waittime=1, **kwargs):
 
     Raises
     ------
-    RuntimeError
-        If the API returns an exception field in the response body.
+    APIError
+        If the HTTP response indicates an unsuccessful status code, the API returns an
+        exception field in the response body, or the computation fails.
     ValueError
         If the function name is not in the known URL dictionary.
-    requests.HTTPError
-        If the HTTP response indicates an unsuccessful status code.
     requests.ConnectionError
         If a network-related error occurs.
     TimeoutError
@@ -85,7 +106,16 @@ def post(function, waittime=1, **kwargs):
         _base_url, _state.url_dict, _state.auth, function, waittime=waittime, **kwargs
     )
     if "exception" in r_json:
-        raise RuntimeError(r_json["exception"])
+        raise APIError(r_json["exception"], str(r_json["exception"]))
+    if r_json.get("status") == "Failed":
+        description = r_json.get("error_description") or "The API gave no error description."
+        computation_id = r_json.get("computationId")
+        raise APIError(
+            f"Computation {computation_id} of the Inspiration-Q API function {function} failed:"
+            f" {description}",
+            description,
+            computation_id,
+        )
     return r_json
 
 
@@ -108,7 +138,7 @@ def _get(url, headers, **kwargs):
 
     Raises
     ------
-    requests.HTTPError
+    APIError
         If the HTTP response indicates an unsuccessful status code.
     requests.ConnectionError
         If a network-related error occurs.
@@ -118,8 +148,36 @@ def _get(url, headers, **kwargs):
     r = requests.get(url=url, headers=headers, timeout=_HTTP_TIMEOUT, **kwargs)
     logger.debug(f"Received GET response {r} with content: {r.content}")
     if not r.ok:
-        raise requests.HTTPError(f"Error returned from Inspiration-Q API: {r}", response=r)
+        reason = _error_reason(r)
+        raise APIError(
+            f"Error returned from Inspiration-Q API: {r}. {reason}".rstrip(), reason, response=r
+        )
     return r.json()
+
+
+def _error_reason(r):
+    """Return the reason the API gave in an error answer.
+
+    Parameters
+    ----------
+    r : requests.Response
+        Unsuccessful HTTP response from the API.
+
+    Returns
+    -------
+    str
+        Title and detail of the RFC 9110 problem details object the API answers errors
+        with, or the raw body if it is not one.
+    """
+    try:
+        body = r.json()
+    except ValueError:
+        return r.text.strip()
+    if not isinstance(body, dict):
+        return str(body)
+    # The API answers errors with an RFC 9110 problem details object.
+    reason = ": ".join(str(body[k]) for k in ("title", "detail") if body.get(k))
+    return reason or str(body)
 
 
 def _post(base_url, url_dict, auth, function, waittime=1, **kwargs):
@@ -158,7 +216,7 @@ def _post(base_url, url_dict, auth, function, waittime=1, **kwargs):
     ------
     ValueError
         If the function name is not in the known URL dictionary.
-    requests.HTTPError
+    APIError
         If the HTTP response indicates an unsuccessful status code.
     requests.ConnectionError
         If a network-related error occurs.
@@ -177,8 +235,11 @@ def _post(base_url, url_dict, auth, function, waittime=1, **kwargs):
     r = requests.post(url=url, headers=headers, timeout=_HTTP_TIMEOUT, **kwargs)
     logger.debug(f"Received POST response {r} with content: {r.content}")
     if not r.ok:
-        raise requests.HTTPError(
-            f"Error returned from Inspiration-Q API. function: {function}. response: {r}",
+        reason = _error_reason(r)
+        raise APIError(
+            f"Error returned from Inspiration-Q API. function: {function}. response: {r}."
+            f" {reason}".rstrip(),
+            reason,
             response=r,
         )
 

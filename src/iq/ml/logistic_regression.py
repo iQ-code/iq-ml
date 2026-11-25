@@ -37,7 +37,7 @@ def solve_sparse_logreg(
     lambda_l2: float = 0.0,
     accelerate: bool = True,
     options: dict | None = None,
-    random_number_generator_seed: int = 0,
+    seed: int = 0,
     description: str = "",
 ) -> tuple[NDArray[np.int32], NDArray[np.float64]]:
     """Solve a sparse logistic regression problem with exactly k nonzero features.
@@ -82,7 +82,7 @@ def solve_sparse_logreg(
 
         Other keys are sent to the API unchanged. See the API documentation
         for the hyperparameters each endpoint accepts.
-    random_number_generator_seed : int, default=0
+    seed : int, default=0
         Seed for the random number generator.
     description : str, default=""
         Descriptive name of the computation.
@@ -118,7 +118,7 @@ def solve_sparse_logreg(
             "k": validate.integer(k, 1, np.asarray(X).shape[1] - 1),
             "lambda_l2": validate.real(lambda_l2),
             "options": options,
-            "seed": validate.integer(random_number_generator_seed, 0, 0xFFFFFFFF),
+            "seed": validate.integer(seed, 0, 0xFFFFFFFF),
             "description": validate.string(description),
         },
     )

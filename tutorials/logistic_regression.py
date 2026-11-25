@@ -157,7 +157,7 @@ X_test = scaler.transform(X_test)
 # | `lambda_l2` | L2 regularisation strength. |
 # | `accelerate` | Use Fisher Discriminant Ratio for faster exploration. |
 # | `options` | Dict with `num_states` (population size) and `bfgs_tolerance` (convergence of the BFGS fit). |
-# | `random_number_generator_seed` | Seed for reproducibility. |
+# | `seed` | Seed for reproducibility. |
 
 # %%
 # -- Hyper-parameters ----------------------------------------------------------
@@ -178,7 +178,7 @@ selected_feature_indices, api_weights = iq.ml.logistic_regression.solve_sparse_l
     lambda_l2=LAMBDA_L2,
     accelerate=True,
     options=options,
-    random_number_generator_seed=RNG_SEED,
+    seed=RNG_SEED,
     description=f"iQ-ML Tutorial: Give Me Credit feature selection, k={NUM_FEATURES_TO_SELECT}",
 )
 
@@ -312,7 +312,7 @@ for k in k_values:
         lambda_l2=LAMBDA_L2,
         accelerate=True,
         options=options,
-        random_number_generator_seed=RNG_SEED,
+        seed=RNG_SEED,
         description=f"iQ-ML Tutorial: Give Me Credit feature selection, k={k}",
     )
     selected_indices = np.asarray(selected_indices)
@@ -354,7 +354,7 @@ best_indices, _ = iq.ml.logistic_regression.solve_sparse_logreg(
     lambda_l2=LAMBDA_L2,
     accelerate=True,
     options=options,
-    random_number_generator_seed=RNG_SEED,
+    seed=RNG_SEED,
     description=f"iQ-ML Tutorial: Give Me Credit final model, k={best_k}",
 )
 best_indices = np.asarray(best_indices)

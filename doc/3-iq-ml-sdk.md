@@ -103,7 +103,7 @@ features, mse = iq.ml.linear_regression.solve_sparse_linreg(
     k=k,
     lambda_l2=0.0,
     options={"num_states": 100},
-    random_number_generator_seed=123321,
+    seed=123321,
     description="Sparse linreg example",
 )
 
@@ -137,7 +137,7 @@ selected, weights = iq.ml.logistic_regression.solve_sparse_logreg(
     k=k,
     lambda_l2=0.01,
     options={"num_states": 100},
-    random_number_generator_seed=123321,
+    seed=123321,
     description="Sparse logreg example",
 )
 

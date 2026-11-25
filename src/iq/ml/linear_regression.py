@@ -37,7 +37,7 @@ def solve_sparse_linreg(
     k: int,
     lambda_l2: float = 0.0,
     options: dict | None = None,
-    random_number_generator_seed: int = 0,
+    seed: int = 0,
     description: str = "",
 ) -> tuple[NDArray[np.float64], float]:
     """Solve a sparse linear regression problem with exactly k nonzero coefficients.
@@ -76,7 +76,7 @@ def solve_sparse_linreg(
 
         Other keys are sent to the API unchanged: num_temperature_steps
         (default 100), epsilon (0.1) and num_mcmc_sweeps (5).
-    random_number_generator_seed : int, default=0
+    seed : int, default=0
         Seed for the random number generator.
     description : str, default=""
         Descriptive name of the computation.
@@ -103,7 +103,7 @@ def solve_sparse_linreg(
             "k": validate.integer(k, 1, np.asarray(X).shape[1] - 1),
             "lambda_l2": validate.real(lambda_l2),
             "options": options,
-            "seed": validate.integer(random_number_generator_seed, 0, 0xFFFFFFFF),
+            "seed": validate.integer(seed, 0, 0xFFFFFFFF),
             "description": validate.string(description),
         },
     )

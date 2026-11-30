@@ -187,8 +187,8 @@ X_kaggle_test = scaler.transform(X_kaggle_test)
 # | `y` | Observation vector (sale prices). |
 # | `k` | Number of nonzero coefficients. |
 # | `lambda_l2` | L2 regularization strength. |
-# | `options` | Dict with `copies` (trajectories) and `tol` (convergence). |
-# | `random_number_generator_seed` | Seed for reproducibility. |
+# | `options` | Dict with `num_states` (population size). |
+# | `seed` | Seed for reproducibility. |
 
 # %%
 # -- Hyper-parameters ----------------------------------------------------------
@@ -197,8 +197,7 @@ LAMBDA_L2 = 1e-5 * X_train.shape[0]
 RNG_SEED = 123321
 
 options = {
-    "copies": 60,
-    "tol": 1e-3,
+    "num_states": 60,
 }
 
 # -- Call the API --------------------------------------------------------------
@@ -208,7 +207,7 @@ sparse_coefficients, training_mse = iq.ml.linear_regression.solve_sparse_linreg(
     k=NUM_NONZERO_COEFFICIENTS,
     lambda_l2=LAMBDA_L2,
     options=options,
-    random_number_generator_seed=RNG_SEED,
+    seed=RNG_SEED,
     description=f"iQ-ML Tutorial: House Prices sparse regression, k={NUM_NONZERO_COEFFICIENTS}",
 )
 
@@ -314,7 +313,7 @@ for k in k_values:
         k=int(k),
         lambda_l2=LAMBDA_L2,
         options=options,
-        random_number_generator_seed=RNG_SEED,
+        seed=RNG_SEED,
         description=f"iQ-ML Tutorial: House Prices sparse regression, k={k}",
     )
     indices_k = np.sort(np.asarray(coefficients_k, dtype=int))
@@ -356,7 +355,7 @@ best_coefficients, best_mse = iq.ml.linear_regression.solve_sparse_linreg(
     k=best_k,
     lambda_l2=LAMBDA_L2,
     options=options,
-    random_number_generator_seed=RNG_SEED,
+    seed=RNG_SEED,
     description=f"iQ-ML Tutorial: House Prices final model, k={best_k}",
 )
 best_feature_indices = np.sort(np.asarray(best_coefficients, dtype=int))
